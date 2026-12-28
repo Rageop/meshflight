@@ -14,14 +14,18 @@ def images(tree, seen):
             yield node.image
 
 
-def scan(scene, limit):
+def triangles(mesh):
+    return len(mesh.loop_triangles)
+
+
+def scan(scene, limit, objects=None):
     total = 0
     rows = []
-    for obj in sorted(scene.objects, key=lambda item: item.name):
+    for obj in sorted(scene.objects if objects is None else objects, key=lambda item: item.name):
         if obj.type != "MESH":
             continue
         mesh = obj.data
-        count = sum(len(face.vertices) - 2 for face in mesh.polygons)
+        count = triangles(mesh)
         total += count
         issues = []
         if not count:
@@ -50,19 +54,48 @@ def scan(scene, limit):
     return total, rows
 
 
+def budget_report(context, limit, selected):
+    source = context.selected_objects if selected else context.view_layer.objects
+    meshes = [obj for obj in source if obj.type == "MESH" and obj.visible_get()]
+    if not meshes:
+        return "No visible meshes in scope", []
+    base, rows = scan(context.scene, limit, meshes)
+    if base > limit:
+        rows.pop()  # Replace the base warning with the evaluated budget below.
+    graph = context.evaluated_depsgraph_get()
+    evaluated = 0
+    changes = []
+    for obj in meshes:
+        evaluated_obj = obj.evaluated_get(graph)
+        after = triangles(evaluated_obj.data)
+        before = triangles(obj.data)
+        evaluated += after
+        if after != before:
+            changes.append((after - before, obj.name, before, after))
+    if evaluated > limit:
+        rows.insert(0, ("", f"Over budget by {evaluated-limit:,} triangles"))
+    for delta, name, before, after in sorted(changes, reverse=True):
+        rows.append((name, f"{before:,} to {after:,} ({delta:+,})"))
+    return f"Base {base:,} | Evaluated {evaluated:,}", rows
+
+
 class MF_OT_scan(bpy.types.Operator):
     bl_idname = "meshflight.scan"
-    bl_label = "Check Scene"
+    bl_label = "Check Meshes"
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == "OBJECT"
 
     def execute(self, context):
         wm = context.window_manager
-        total, rows = scan(context.scene, wm.mf_limit)
+        summary, rows = budget_report(context, wm.mf_limit, wm.mf_selected)
         wm.mf_rows.clear()
         for name, issue in rows:
             row = wm.mf_rows.add()
             row.target = name
             row.issue = issue
-        wm.mf_summary = f"{total:,} base triangles | {len(rows)} flags"
+        wm.mf_summary = summary
         return {"FINISHED"}
 
 
@@ -98,6 +131,7 @@ class MF_PT_panel(bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
         wm = context.window_manager
+        layout.prop(wm, "mf_selected")
         layout.prop(wm, "mf_limit")
         layout.operator("meshflight.scan", icon="VIEWZOOM")
         layout.label(text=wm.mf_summary)
@@ -105,7 +139,7 @@ class MF_PT_panel(bpy.types.Panel):
             box = layout.box()
             if row.target:
                 box.operator("meshflight.select", text=row.target, icon="MESH_DATA").target = row.target
-            box.label(text=row.issue, icon="ERROR")
+            box.label(text=row.issue, icon="INFO" if row.issue[:1].isdigit() else "ERROR")
 
 
 classes = (MF_Row, MF_OT_scan, MF_OT_select, MF_PT_panel)
@@ -117,11 +151,12 @@ def register():
     wm = bpy.types.WindowManager
     wm.mf_rows = bpy.props.CollectionProperty(type=MF_Row)
     wm.mf_summary = bpy.props.StringProperty(default="Run a check after each change")
+    wm.mf_selected = bpy.props.BoolProperty(name="Selected meshes only", default=False)
     wm.mf_limit = bpy.props.IntProperty(name="Triangle budget", default=100000, min=1)
 
 
 def unregister():
     wm = bpy.types.WindowManager
-    del wm.mf_limit, wm.mf_summary, wm.mf_rows
+    del wm.mf_selected, wm.mf_limit, wm.mf_summary, wm.mf_rows
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
