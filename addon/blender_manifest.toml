@@ -1,0 +1,11 @@
+schema_version = "1.0.0"
+id = "meshflight"
+version = "0.1.0"
+name = "Meshflight"
+tagline = "Catch missing textures and mesh issues before game export"
+maintainer = "Meshflight contributors"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+[permissions]
+files = "Check whether external image files exist locally"
