@@ -1,10 +1,14 @@
 # Meshflight
 
+**[Download the Blender extension](https://github.com/Rageop/meshflight/releases/download/v0.1.0/meshflight-0.1.0.zip)** · [Release notes](https://github.com/Rageop/meshflight/releases/tag/v0.1.0) · [Report an issue](https://github.com/Rageop/meshflight/issues/new)
+
+Keep the downloaded ZIP intact. The green Code button downloads the entire repository, which Blender cannot install directly.
+
 Check a Blender scene before exporting a game asset. Click a flagged object to select it. Checks run locally and leave geometry, materials and files untouched.
 
 ## Try it
 
-1. In Blender Preferences, choose Add-ons → menu → Install from Disk. Select the extension ZIP built below and enable Meshflight.
+1. In Blender Preferences, choose Add-ons → menu → Install from Disk. Select **meshflight-0.1.0.zip** and enable Meshflight.
 2. In the 3D Viewport press N, open Meshflight, set the triangle budget and click Check Scene.
 3. Try a budget of 10 on the default cube. Its six quads count as 12 triangles. Set the budget to 12 and check again to clear the warning.
 
