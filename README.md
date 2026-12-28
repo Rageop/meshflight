@@ -1,16 +1,14 @@
 # Meshflight
 
-**[Download the Blender extension](https://github.com/Rageop/meshflight/releases/download/v0.1.0/meshflight-0.1.0.zip)** · [Release notes](https://github.com/Rageop/meshflight/releases/tag/v0.1.0) · [Report an issue](https://github.com/Rageop/meshflight/issues/new)
-
-Keep the downloaded ZIP intact. The green Code button downloads the entire repository, which Blender cannot install directly.
+[Download Meshflight 0.2.0](https://github.com/Rageop/meshflight/releases/download/v0.2.0/meshflight-0.2.0.zip) · [Export demo](EXPORTS.md) · [Report a problem](https://github.com/Rageop/meshflight/issues/new)
 
 Check a Blender scene before exporting a game asset. Click a flagged object to select it. Checks run locally and leave geometry, materials and files untouched.
 
 ## Try it
 
-1. In Blender Preferences, choose Add-ons → menu → Install from Disk. Select **meshflight-0.1.0.zip** and enable Meshflight.
-2. In the 3D Viewport press N, open Meshflight, set the triangle budget and click Check Scene.
-3. Try a budget of 10 on the default cube. Its six quads count as 12 triangles. Set the budget to 12 and check again to clear the warning.
+1. In Blender Preferences, choose Add-ons → menu → Install from Disk. Select **meshflight-0.2.0.zip** without extracting it and enable Meshflight.
+2. In Object Mode press N in the 3D Viewport, open Meshflight and choose all visible meshes or selected meshes only. Set the triangle budget and click **Check Meshes**.
+3. Try a budget of 10 on the default cube. Its six quads count as 12 triangles. Set the budget to 12 and check again to clear the warning. Add a Simple subdivision modifier at viewport level 1. Run again to see 12 base triangles, 48 evaluated and 36 over budget.
 
 ## What gets flagged
 
@@ -22,7 +20,7 @@ Check a Blender scene before exporting a game asset. Click a flagged object to s
 | Missing armature target | Check the object field on the Armature modifier. |
 | No faces or empty material slot | Check whether the object or slot belongs in the export. |
 
-The count covers every mesh object in the active scene, including hidden objects and linked duplicates. It excludes modifier results and generated instances. Texture checks cover regular external files, including nested node groups and unused nodes. Packed images, UDIM tiles and sequences are skipped. Run again after changes or switching scenes. Selection needs a visible, selectable object in Object Mode.
+The budget uses evaluated triangles for visible mesh objects in the active view layer. Linked objects count separately. Each changed mesh shows its before and after counts. Export settings, render levels and generated instances can produce different totals. Texture checks cover regular external files, including nested node groups and unused nodes. Packed images, UDIM tiles and sequences are skipped. Run again after changes or switching scenes. Selection needs a visible, selectable object in Object Mode.
 
 ## Build and test
 
@@ -33,6 +31,6 @@ Tested on Windows with Blender 5.2.2. From the repository root with Blender on P
 
 ## Contribute
 
-To report a false positive, include your Blender version, reproduction steps using a default scene, the expected result and the actual flag. Please omit private assets. For a new check, add a failing example and a clean example to test.py and run both commands above. Useful next steps include a selected-only scan and a test for packed textures.
+To report a false positive, include your Blender version, reproduction steps using a default scene, the expected result and the actual flag. Please omit private assets. For a new check, add a failing example and a clean example to test.py and run both commands above. Useful next steps include a test for packed textures and support for instances.
 
 GPL-3.0-or-later. See LICENSE.

@@ -21,8 +21,8 @@ The first export has more vertex records but the same triangle count. For this i
 
 ## Which count should I use?
 
-- Budgeting an editable base mesh? Meshflight reports the base count.
-- Budgeting an exported asset? Inspect the result with your actual modifier and export settings. In the second example a 12-triangle base budget would pass even though the export has 48 triangles.
+- Budgeting an editable base mesh? Meshflight shows the base count alongside evaluated geometry.
+- Budgeting an exported asset? Inspect the result with your actual modifier and export settings. With matching viewport settings, Meshflight 0.2.0 flags the second example as 36 triangles over a budget of 12.
 - Investigating frame time? Profile the scene in your engine. These file counts cannot tell you how many instances or render passes ran.
 
 The test uses a single indexed triangle primitive. Other exporters and settings may split attributes differently. See the [glTF mesh specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#meshes).

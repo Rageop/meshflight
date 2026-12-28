@@ -10,7 +10,30 @@ addon.register()
 scene = bpy.context.scene
 cube = scene.objects["Cube"]
 assert addon.scan(scene, 12) == (12, [])
-cube.data.uv_layers.clear() if hasattr(cube.data.uv_layers, "clear") else cube.data.uv_layers.remove(cube.data.uv_layers.active)
+wm = bpy.context.window_manager
+wm.mf_limit = 12
+sub = cube.modifiers.new("Subdivision", "SUBSURF")
+sub.subdivision_type = "SIMPLE"
+sub.levels = 1
+bpy.context.view_layer.update()
+assert bpy.ops.meshflight.scan() == {"FINISHED"}
+assert wm.mf_summary == "Base 12 | Evaluated 48"
+assert wm.mf_rows[0].issue == "Over budget by 36 triangles"
+assert wm.mf_rows[1].target == "Cube"
+other = bpy.data.objects.new("Linked", cube.data)
+scene.collection.objects.link(other)
+bpy.context.view_layer.update()
+assert addon.budget_report(bpy.context, 60, False)[0] == "Base 24 | Evaluated 60"
+assert addon.budget_report(bpy.context, 48, True)[0] == "Base 12 | Evaluated 48"
+other.hide_set(True)
+assert addon.budget_report(bpy.context, 48, False)[0] == "Base 12 | Evaluated 48"
+cube.select_set(False)
+assert addon.budget_report(bpy.context, 48, True) == ("No visible meshes in scope", [])
+cube.select_set(True)
+bpy.data.objects.remove(other, do_unlink=True)
+cube.modifiers.remove(sub)
+bpy.context.view_layer.update()
+cube.data.uv_layers.remove(cube.data.uv_layers.active)
 cube.scale.x = -1
 cube.modifiers.new("Rig", "ARMATURE")
 mat = bpy.data.materials.new("Test")
